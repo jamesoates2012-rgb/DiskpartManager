@@ -244,8 +244,10 @@
             <Border Background="White" CornerRadius="10" Padding="28,22" HorizontalAlignment="Center" VerticalAlignment="Center"
                     BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" MaxWidth="460">
                 <StackPanel>
-                    <ProgressBar IsIndeterminate="True" Height="6" Margin="0,0,0,14" />
+                    <ProgressBar IsIndeterminate="{Binding IsProgressIndeterminate, Mode=OneWay}" Value="{Binding Progress, Mode=OneWay, TargetNullValue=0}"
+                                 Minimum="0" Maximum="100" Height="6" Margin="0,0,0,14" />
                     <TextBlock Text="{Binding BusyText}" TextWrapping="Wrap" FontSize="14" />
+                    <TextBlock Text="{Binding ProgressText}" Foreground="{StaticResource MutedText}" Margin="0,4,0,0" />
                 </StackPanel>
             </Border>
         </Grid>
