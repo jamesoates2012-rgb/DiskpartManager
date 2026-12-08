@@ -1,0 +1,16 @@
+<Window x:Class="DiskpartManager.Views.FormatDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:DiskpartManager.Views"
+        Title="Format partition" Width="480" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <StackPanel Margin="20">
+        <TextBlock x:Name="Heading" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock Text="Formatting erases everything on this partition. You'll confirm on the next step." Foreground="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+        <views:FormatOptionsPanel x:Name="OptionsPanel" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="Cancel" IsCancel="True" />
+            <Button Content="Next" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="Next_Click" Margin="0" />
+        </StackPanel>
+    </StackPanel>
+</Window>

@@ -1,8 +1,253 @@
 <Window x:Class="DiskpartManager.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Diskpart Manager" Height="720" Width="1100">
+        xmlns:controls="clr-namespace:DiskpartManager.Controls"
+        Title="Diskpart Manager" Height="760" Width="1180" MinHeight="560" MinWidth="900"
+        Background="{StaticResource SurfaceBrush}" WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
+
     <Grid>
-        <TextBlock Text="Diskpart Manager" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="24" />
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="170" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <DockPanel Grid.Row="0" Margin="20,16,20,8">
+            <Button DockPanel.Dock="Right" Command="{Binding RefreshCommand}" Margin="0">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72C;" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <TextBlock Text="Refresh" />
+                </StackPanel>
+            </Button>
+            <StackPanel>
+                <TextBlock Text="Diskpart Manager" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock Text="Partition, format and clean disks. Your Windows disk is protected." Foreground="{StaticResource MutedText}" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Not elevated banner -->
+        <Border Grid.Row="1" Margin="20,0,20,8" Padding="12,8" CornerRadius="6" Background="{StaticResource WarningBackground}">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsAdministrator}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <TextBlock Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap"
+                       Text="Read-only mode: the app isn't running as administrator, so all changes are turned off. Restart it with &quot;Run as administrator&quot;." />
+        </Border>
+
+        <Grid Grid.Row="2" Margin="20,0,20,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Disk list -->
+            <DockPanel Grid.Column="0">
+                <TextBlock DockPanel.Dock="Top" Text="DISKS" Style="{StaticResource SectionHeader}" />
+                <ListBox ItemsSource="{Binding Disks}" SelectedItem="{Binding SelectedDisk}" BorderThickness="0" Background="Transparent"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Margin" Value="0,0,0,8" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Card" Background="White" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
+                                            <ContentPresenter />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                                <Setter TargetName="Card" Property="BorderThickness" Value="2" />
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Card" Property="Background" Value="#F1F5F9" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" FontFamily="Segoe MDL2 Assets" Text="{Binding Icon}" FontSize="26"
+                                           Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <StackPanel>
+                                    <TextBlock>
+                                        <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" />
+                                        <Run Text="  " /><Run Text="{Binding Name, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Summary}" Foreground="{StaticResource MutedText}" Margin="0,2,0,4" />
+                                    <WrapPanel>
+                                        <Border Style="{StaticResource Badge}" Background="#EDE9FE" Visibility="{Binding HoldsWindows, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Windows · protected" Foreground="#6D28D9" FontSize="11" />
+                                        </Border>
+                                        <Border Style="{StaticResource Badge}" Background="#DBEAFE" Visibility="{Binding IsRemovable, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Removable" Foreground="#1D4ED8" FontSize="11" />
+                                        </Border>
+                                        <Border Style="{StaticResource Badge}" Background="{StaticResource WarningBackground}" Visibility="{Binding IsOffline, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Offline" Foreground="{StaticResource WarningBrush}" FontSize="11" />
+                                        </Border>
+                                        <Border Style="{StaticResource Badge}" Background="{StaticResource WarningBackground}" Visibility="{Binding IsReadOnly, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Read-only" Foreground="{StaticResource WarningBrush}" FontSize="11" />
+                                        </Border>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+
+            <!-- Selected disk -->
+            <Border Grid.Column="2" Background="White" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18"
+                    Visibility="{Binding HasSelectedDisk, Converter={StaticResource BoolToVis}}">
+                <DockPanel DataContext="{Binding}">
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock FontSize="18" FontWeight="SemiBold">
+                            <Run Text="{Binding SelectedDisk.Title, Mode=OneWay}" />
+                            <Run Text=" · " /><Run Text="{Binding SelectedDisk.Name, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Text="{Binding SelectedDisk.Summary}" Foreground="{StaticResource MutedText}" Margin="0,2,0,14" />
+
+                        <TextBlock Text="LAYOUT · click a block to select it" Style="{StaticResource SectionHeader}" />
+                        <ListBox ItemsSource="{Binding SelectedDisk.Segments}" SelectedItem="{Binding SelectedSegment}" Height="84"
+                                 BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <controls:ProportionalPanel />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="controls:ProportionalPanel.Weight" Value="{Binding Weight}" />
+                                    <Setter Property="ToolTip" Value="{Binding Detail}" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border x:Name="Seg" Margin="0,0,3,0" CornerRadius="6" BorderThickness="3" BorderBrush="Transparent" Padding="8,6">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="{StaticResource SegmentData}" />
+                                                            <Setter Property="TextElement.Foreground" Value="White" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Kind}" Value="Windows">
+                                                                    <Setter Property="Background" Value="{StaticResource SegmentWindows}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Kind}" Value="Protected">
+                                                                    <Setter Property="Background" Value="{StaticResource SegmentProtected}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Kind}" Value="Free">
+                                                                    <Setter Property="Background" Value="{StaticResource SegmentFree}" />
+                                                                    <Setter Property="TextElement.Foreground" Value="#334155" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding SizeText}" TextTrimming="CharacterEllipsis" Opacity="0.9" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="Seg" Property="BorderBrush" Value="#0F172A" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                        </ListBox>
+
+                        <!-- Selection details -->
+                        <Border Margin="0,14,0,0" Padding="12" CornerRadius="6" Background="{StaticResource SurfaceBrush}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding SelectedSegment.Title}" FontWeight="SemiBold" FontSize="15" />
+                                <TextBlock Text="{Binding SelectedSegment.SizeText}" Foreground="{StaticResource MutedText}" />
+                                <TextBlock Text="{Binding SelectedSegment.Detail}" Foreground="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Actions -->
+                        <TextBlock Text="ACTIONS" Style="{StaticResource SectionHeader}" Margin="0,16,0,6" />
+                        <WrapPanel>
+                            <Button Command="{Binding NewPartitionCommand}" Style="{StaticResource PrimaryButton}" ToolTip="Create a partition in the selected free space">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE710;" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <TextBlock Text="New partition…" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding FormatCommand}" ToolTip="Erase the selected partition and give it a fresh file system">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7F1;" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <TextBlock Text="Format…" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding DeleteCommand}" ToolTip="Remove the selected partition and turn it into free space">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE74D;" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <TextBlock Text="Delete partition…" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding CleanCommand}" Style="{StaticResource DangerButton}" ToolTip="Wipe every partition on this disk, optionally preparing it for use">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE894;" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <TextBlock Text="Clean disk…" />
+                                </StackPanel>
+                            </Button>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <!-- Why actions are disabled -->
+                    <ItemsControl ItemsSource="{Binding Protections}" Margin="0,14,0,0" VerticalAlignment="Top">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,0,0,6">
+                                    <TextBlock DockPanel.Dock="Left" FontFamily="Segoe MDL2 Assets" Text="&#xE72E;" Foreground="#6D28D9" Margin="0,2,8,0" />
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="#4C1D95" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- Log -->
+        <DockPanel Grid.Row="3" Margin="20,12,20,0">
+            <TextBlock DockPanel.Dock="Top" Text="ACTIVITY LOG · the exact diskpart commands and output" Style="{StaticResource SectionHeader}" />
+            <TextBox x:Name="LogBox" Text="{Binding Log, Mode=OneWay}" IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" FontSize="12"
+                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap"
+                     Background="#0F172A" Foreground="#E2E8F0" BorderThickness="0" Padding="8" TextChanged="LogBox_TextChanged" />
+        </DockPanel>
+
+        <TextBlock Grid.Row="4" Text="{Binding Status}" Foreground="{StaticResource MutedText}" Margin="20,6,20,10" />
+
+        <!-- Busy overlay -->
+        <Grid Grid.RowSpan="3" Background="#99FFFFFF" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
+            <Border Background="White" CornerRadius="10" Padding="28,22" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" MaxWidth="460">
+                <StackPanel>
+                    <ProgressBar IsIndeterminate="True" Height="6" Margin="0,0,0,14" />
+                    <TextBlock Text="{Binding BusyText}" TextWrapping="Wrap" FontSize="14" />
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </Window>
