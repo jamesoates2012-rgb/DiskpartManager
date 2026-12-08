@@ -1,0 +1,37 @@
+<Window x:Class="DiskpartManager.Views.CleanDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:DiskpartManager.Views"
+        Title="Clean disk" Width="520" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="760">
+        <StackPanel Margin="20">
+            <TextBlock x:Name="Heading" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <Border Background="{StaticResource DangerBackground}" CornerRadius="6" Padding="10" Margin="0,8,0,0">
+                <TextBlock x:Name="WarningText" TextWrapping="Wrap" Foreground="#991B1B" />
+            </Border>
+
+            <TextBlock Text="How to clean" Style="{StaticResource FieldLabel}" />
+            <RadioButton x:Name="QuickRadio" GroupName="How" IsChecked="True" Content="Quick clean: removes all partitions in seconds (data could be recovered with special tools)" />
+            <RadioButton x:Name="SecureRadio" GroupName="How" Margin="0,6,0,0"
+                         Content="Secure erase: overwrites the whole disk with zeros. Can take hours. Not useful on SSDs." />
+
+            <CheckBox x:Name="PrepareBox" Content="Then make it ready to use (one partition, formatted)" IsChecked="True" Margin="0,16,0,0"
+                      Checked="Prepare_Changed" Unchecked="Prepare_Changed" />
+            <StackPanel x:Name="PreparePanel" Margin="22,0,0,0">
+                <TextBlock Text="Partition style" Style="{StaticResource FieldLabel}" />
+                <ComboBox x:Name="StyleBox" SelectionChanged="Style_Changed">
+                    <ComboBoxItem Content="GPT: modern PCs and disks over 2 TB" />
+                    <ComboBoxItem Content="MBR: older PCs, cameras, game consoles, car stereos" />
+                </ComboBox>
+                <TextBlock x:Name="StyleError" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                <views:FormatOptionsPanel x:Name="OptionsPanel" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                <Button Content="Cancel" IsCancel="True" IsDefault="True" />
+                <Button Content="Next" Style="{StaticResource DangerButton}" Click="Next_Click" Margin="0" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

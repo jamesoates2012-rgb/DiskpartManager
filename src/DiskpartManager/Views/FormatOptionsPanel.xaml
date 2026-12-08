@@ -1,0 +1,19 @@
+<UserControl x:Class="DiskpartManager.Views.FormatOptionsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Text="File system" Style="{StaticResource FieldLabel}" />
+        <ComboBox x:Name="FileSystemBox" SelectionChanged="FileSystemBox_SelectionChanged" />
+        <TextBlock x:Name="FileSystemHint" Foreground="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+
+        <TextBlock Text="Volume label (optional)" Style="{StaticResource FieldLabel}" />
+        <TextBox x:Name="LabelBox" Padding="4" TextChanged="LabelBox_TextChanged" />
+
+        <TextBlock Text="Drive letter" Style="{StaticResource FieldLabel}" />
+        <ComboBox x:Name="LetterBox" />
+
+        <CheckBox x:Name="QuickBox" Content="Quick format (recommended; a full format also scans for bad sectors and is much slower)" IsChecked="True" Margin="0,12,0,0" />
+
+        <TextBlock x:Name="ErrorText" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Margin="0,8,0,0" />
+    </StackPanel>
+</UserControl>
