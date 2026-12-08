@@ -19,7 +19,9 @@
         </StackPanel>
         <TextBlock x:Name="SizeError" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
 
-        <CheckBox x:Name="FormatBox" Content="Format it so it's ready to use" IsChecked="True" Margin="0,14,0,0" Checked="Format_Changed" Unchecked="Format_Changed" />
+        <CheckBox x:Name="FormatBox" IsChecked="True" Margin="0,14,0,0" Checked="Format_Changed" Unchecked="Format_Changed">
+            <TextBlock TextWrapping="Wrap" Text="Format it so it's ready to use" />
+        </CheckBox>
         <views:FormatOptionsPanel x:Name="OptionsPanel" />
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">

@@ -12,7 +12,9 @@
         <TextBlock Text="Drive letter" Style="{StaticResource FieldLabel}" />
         <ComboBox x:Name="LetterBox" />
 
-        <CheckBox x:Name="QuickBox" Content="Quick format (recommended; a full format also scans for bad sectors and is much slower)" IsChecked="True" Margin="0,12,0,0" />
+        <CheckBox x:Name="QuickBox" IsChecked="True" Margin="0,12,0,0">
+            <TextBlock TextWrapping="Wrap" Text="Quick format (recommended; a full format also scans for bad sectors and is much slower)" />
+        </CheckBox>
 
         <TextBlock x:Name="ErrorText" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Margin="0,8,0,0" />
     </StackPanel>

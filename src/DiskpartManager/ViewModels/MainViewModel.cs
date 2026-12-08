@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using DiskpartManager.Core.Models;
+using DiskpartManager.Core.Output;
 using DiskpartManager.Core.Safety;
 using DiskpartManager.Core.Scripting;
 using DiskpartManager.Services;
@@ -21,6 +22,11 @@ public sealed class MainViewModel : ObservableObject
     private string _busyText = "";
     private string _log = "";
     private string _status = "";
+    private double? _progress;
+
+    // Where the last log line starts, and its progress template if it was a progress line, so repeats replace it.
+    private int _lastLogLineStart;
+    private string? _lastProgressTemplate;
 
     public MainViewModel(StorageQueryService storage, DiskpartRunner diskpart, IDialogService dialogs)
     {
@@ -115,6 +121,24 @@ public sealed class MainViewModel : ObservableObject
         get => _busyText;
         private set => SetProperty(ref _busyText, value);
     }
+
+    /// <summary>Percent done reported by diskpart, or null while there is no progress to show.</summary>
+    public double? Progress
+    {
+        get => _progress;
+        private set
+        {
+            if (SetProperty(ref _progress, value))
+            {
+                OnPropertyChanged(nameof(IsProgressIndeterminate));
+                OnPropertyChanged(nameof(ProgressText));
+            }
+        }
+    }
+
+    public bool IsProgressIndeterminate => Progress is null;
+
+    public string ProgressText => Progress is { } p ? $"{p:0}% complete" : "";
 
     public string Log
     {
@@ -319,7 +343,7 @@ public sealed class MainViewModel : ObservableObject
             {
                 if (!string.IsNullOrWhiteSpace(line))
                 {
-                    Application.Current.Dispatcher.InvokeAsync(() => AppendLog("  " + line.Trim()));
+                    Application.Current.Dispatcher.InvokeAsync(() => AppendDiskpartLine(line.Trim()));
                 }
             });
 
@@ -342,6 +366,7 @@ public sealed class MainViewModel : ObservableObject
         {
             IsBusy = false;
             BusyText = "";
+            Progress = null;
             await RefreshAsync();
         }
     }
@@ -371,8 +396,34 @@ public sealed class MainViewModel : ObservableObject
         return used;
     }
 
-    private void AppendLog(string text) =>
+    private void AppendLog(string text)
+    {
+        _lastProgressTemplate = null;
+        _lastLogLineStart = Log.Length;
         Log += $"[{DateTime.Now:HH:mm:ss}] {text}{Environment.NewLine}";
+    }
+
+    /// <summary>Logs a diskpart output line, collapsing repeated progress lines into one line that updates in place.</summary>
+    private void AppendDiskpartLine(string line)
+    {
+        if (!ProgressLine.TryParse(line, out int percent, out string template))
+        {
+            AppendLog("  " + line);
+            return;
+        }
+
+        Progress = percent;
+        string entry = $"[{DateTime.Now:HH:mm:ss}]   {line}{Environment.NewLine}";
+        if (template == _lastProgressTemplate)
+        {
+            Log = Log[.._lastLogLineStart] + entry;
+            return;
+        }
+
+        _lastLogLineStart = Log.Length;
+        _lastProgressTemplate = template;
+        Log += entry;
+    }
 
     private static string Describe(PartitionInfo p) =>
         p.DriveLetter is { } letter ? $"drive {letter}:" : $"partition {p.Number}";
