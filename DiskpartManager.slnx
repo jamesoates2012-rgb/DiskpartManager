@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DiskpartManager.Core/DiskpartManager.Core.csproj" />
+    <Project Path="src/DiskpartManager/DiskpartManager.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DiskpartManager.Core.Tests/DiskpartManager.Core.Tests.csproj" />
+  </Folder>
+</Solution>
